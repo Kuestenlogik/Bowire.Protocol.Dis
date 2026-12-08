@@ -30,7 +30,7 @@ public sealed class PduFactoryDecoderTests
     public PduFactoryDecoderTests() => _factory = new PduFactory(Options.Create(new SandboxOptions()), _time);
 
     private static SandboxEntity Hamburg(
-        string name = "Objekt 7", double heading = 90, double speed = 0, bool following = false,
+        string name = "Object 7", double heading = 90, double speed = 0, bool following = false,
         params KeyValuePair<string, string>[] pairs) =>
         new(7, name, "tank", Force.Opposing, new GeoPosition(53.5511, 9.9937, 12.0), heading, speed, following, pairs);
 
@@ -62,7 +62,7 @@ public sealed class PduFactoryDecoderTests
         Assert.Equal(0u, pdu.Appearance);
         Assert.Equal(PluginDeadReckoning.Static, pdu.DeadReckoning.Algorithm);
         Assert.Equal((byte)1, pdu.Marking.CharacterSet);
-        Assert.Equal("Objekt 7", pdu.Marking.Marking.TrimEnd('\0'));
+        Assert.Equal("Object 7", pdu.Marking.Marking.TrimEnd('\0'));
     }
 
     [Fact]

@@ -31,7 +31,7 @@ public sealed class EntityStoreTests
 
         Assert.Equal((ushort)1, a.Number);
         Assert.Equal((ushort)2, b.Number);
-        Assert.Equal("Objekt 2", b.Name);
+        Assert.Equal("Object 2", b.Name);
         Assert.Equal(0.0, a.Position.Altitude);
         Assert.Equal(500.0, b.Position.Altitude);
         Assert.Equal([EntityChangeKind.Added, EntityChangeKind.Added], _changes.Select(c => c.Kind));

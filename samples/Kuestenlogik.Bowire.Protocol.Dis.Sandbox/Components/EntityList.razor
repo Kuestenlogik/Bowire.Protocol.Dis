@@ -3,12 +3,12 @@
 
 @if (Entities.Count == 0)
 {
-    <p class="hint">Noch keine Objekte. „Neues Objekt“, dann auf die Karte klicken.</p>
+    <p class="hint">No objects yet. Choose <em>New object</em>, then click the map.</p>
 }
 else
 {
     <table>
-        <thead><tr><th></th><th>Nr.</th><th>Name</th><th>Typ</th><th></th></tr></thead>
+        <thead><tr><th></th><th>No.</th><th>Name</th><th>Type</th><th></th></tr></thead>
         <tbody>
             @foreach (var entity in Entities)
             {

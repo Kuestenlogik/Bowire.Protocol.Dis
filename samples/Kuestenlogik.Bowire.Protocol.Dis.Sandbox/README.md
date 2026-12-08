@@ -3,7 +3,10 @@
 A map on which you place and move objects yourself. Every change goes out
 as DIS v7 on UDP, so Bowire's **DIS** tab shows traffic you control — not
 a fixed recording like the [replay sample](../Kuestenlogik.Bowire.Protocol.Dis.Sample/README.md).
-What other sandboxes send shows on the same map, read-only.
+What other sandboxes send shows on the same map, read-only. It looks like
+the Bowire workbench, with the same choice of theme (system, light or dark;
+the system's by default, dark where the system says nothing), but is a separate
+app: it reaches Bowire only through the DIS traffic on the network.
 
 ```
 map (MapLibre) ──► EntityStore ──► DisPublisher ──UDP/multicast──► Bowire DIS tab
@@ -29,7 +32,7 @@ against an independent encoder.
    replay sample's workbench (`dotnet run --project
    samples/Kuestenlogik.Bowire.Protocol.Dis.Sample`, then `/bowire` on the
    URL it logs, by default <http://localhost:5000/bowire>). Each object
-   shows up as its own source entry, e.g. `Objekt 1 (1:3001:1)` with a
+   shows up as its own source entry, e.g. `Object 1 (1:3001:1)` with a
    `monitor` method; *Subscribe* on it streams that object's PDUs. The
    sandbox's entities have application id 3001; the replay sample's
    convoy is `1:1:1000`.
@@ -55,7 +58,7 @@ dotnet run --project samples/Kuestenlogik.Bowire.Protocol.Dis.Sandbox -- --urls 
   receive. A unicast target reaches only one socket per machine; use the
   multicast default or a broadcast address there.
 - **Read-only.** The other's objects are drawn in outline, listed under
-  *Andere Simulationen*, and show type, force, position, movement and their
+  *Other simulations*, and show type, force, position, movement and their
   key-value pairs. They cannot be dragged, followed or edited.
 - **Movement.** An object with a velocity moves on between two Entity
   States by dead reckoning FPW: position plus velocity times the time since.
@@ -71,13 +74,13 @@ independent implementation to check it against.
 
 | In the sandbox | In Bowire |
 |---|---|
-| *Neues Objekt*, click the map | an Entity State PDU, entity `1:3001:1`, marking `Objekt 1` |
+| *New object*, click the map | an Entity State PDU, entity `1:3001:1`, marking `Object 1` |
 | drag a marker | one Entity State with the new position, dead reckoning *Static* |
-| *Maus folgen* | up to 10 Entity States a second, velocity set, dead reckoning *FPW*; a click or Esc ends with one at rest |
+| *Follow mouse* | up to 10 Entity States a second, velocity set, dead reckoning *FPW*; a click or Esc ends with one at rest |
 | rename, change type or force | an Entity State with the new marking / entity type / force |
 | set key-value pairs | a Comment PDU, one variable datum per pair, value `key=value` in UTF-8 |
 | clear all pairs | one Comment PDU without records |
-| *Löschen* | a last Entity State with appearance bit 23 (deactivated) |
+| *Delete* | a last Entity State with appearance bit 23 (deactivated) |
 | wait | every 5 s an Entity State per object, plus a Comment where it has pairs |
 
 ## Key-value pairs: a convention, not a standard
@@ -93,13 +96,14 @@ cannot do better.
 
 `appsettings.json`, section `Sandbox`: target (`239.1.2.3:3000`), TTL,
 exercise / site / application id, heartbeat, follow rate, the datum id
-above, `RemoteTimeoutSeconds` (unset: three heartbeats), the initial view
-and the basemaps. Every setting can be overridden
+above, `RemoteTimeoutSeconds` (unset: three heartbeats), the initial view,
+the basemaps and which one to start with in a dark or light colour scheme
+(`InitialBasemap`, Dark and Positron by default). Every setting can be overridden
 on the command line, e.g. `--Sandbox:Target=192.168.1.255:3000`.
 
 ## Basemaps
 
 OpenFreeMap (Dark, Positron, Liberty), OpenStreetMap, Esri World Imagery and
 World Topo Map — online services without an API key, the same set as
-Terracle. Without a network only *Leer* (a plain colour) works; objects and
+Terracle. Without a network only *Blank* (a plain colour) works; objects and
 DIS keep working either way.

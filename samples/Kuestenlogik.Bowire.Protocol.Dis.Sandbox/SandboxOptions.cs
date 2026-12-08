@@ -47,6 +47,9 @@ internal sealed class SandboxOptions
 
     public MapViewOptions InitialView { get; set; } = new();
 
+    /// <summary>The basemap to start with, by the browser's colour scheme; the first basemap where unset.</summary>
+    public InitialBasemapOptions InitialBasemap { get; set; } = new();
+
     /// <summary>Filled from configuration only; the binder appends to this list.</summary>
     public IList<BasemapOption> Basemaps { get; } = [];
 
@@ -60,6 +63,15 @@ internal sealed class MapViewOptions
     public double Longitude { get; set; } = 9.99;
 
     public double Zoom { get; set; } = 11;
+}
+
+internal sealed class InitialBasemapOptions
+{
+    /// <summary>Basemap id for a dark colour scheme.</summary>
+    public string? Dark { get; set; }
+
+    /// <summary>Basemap id for a light colour scheme.</summary>
+    public string? Light { get; set; }
 }
 
 internal sealed class BasemapOption

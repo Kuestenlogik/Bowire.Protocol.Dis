@@ -34,23 +34,23 @@ internal static class PairRules
         return total;
     }
 
-    /// <summary>Null when the pairs can be sent; otherwise why not, in German for the editor.</summary>
+    /// <summary>Null when the pairs can be sent; otherwise why not, for the editor.</summary>
     public static string? Validate(IReadOnlyList<KeyValuePair<string, string>> pairs)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (key, _) in pairs)
         {
             if (string.IsNullOrWhiteSpace(key))
-                return "Ein Schlüssel ist leer.";
+                return "A key is empty.";
             if (key.Contains('=', StringComparison.Ordinal))
-                return $"Der Schlüssel '{key}' enthält '='. Gesendet wird key=value, ein Empfänger könnte Schlüssel und Wert nicht mehr trennen.";
+                return $"The key '{key}' contains '='. Pairs go out as key=value, so a receiver could no longer tell key from value.";
             if (!seen.Add(key))
-                return $"Der Schlüssel '{key}' kommt doppelt vor.";
+                return $"The key '{key}' appears twice.";
         }
 
         var length = CommentPduLength(pairs);
         return length > MaxCommentPduBytes
-            ? $"Die Comment-PDU wäre {length} Byte groß, erlaubt sind {MaxCommentPduBytes}."
+            ? $"The Comment PDU would be {length} bytes; at most {MaxCommentPduBytes} are allowed."
             : null;
     }
 }

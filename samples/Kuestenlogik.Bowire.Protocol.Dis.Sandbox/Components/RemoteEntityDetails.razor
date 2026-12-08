@@ -3,35 +3,35 @@
 
 <section class="editor remote-details">
     <h3>@Entity.Name <span class="hint">@Entity.Id</span></h3>
-    <p class="hint">Gesendet von einer anderen Simulation; hier nur zum Ansehen.</p>
+    <p class="hint">Sent by another simulation; read-only here.</p>
 
     <dl>
-        <dt>Typ</dt><dd>@Entity.TypeLabel</dd>
-        <dt>Kräfte</dt><dd>@ForceLabel(Entity.Force)</dd>
+        <dt>Type</dt><dd>@Entity.TypeLabel</dd>
+        <dt>Force</dt><dd>@ForceLabel(Entity.Force)</dd>
         <dt>Position</dt>
         <dd>
             @Entity.Position.Latitude.ToString("F5", CultureInfo.InvariantCulture),
             @Entity.Position.Longitude.ToString("F5", CultureInfo.InvariantCulture)
             · @Entity.Position.Altitude.ToString("F0", CultureInfo.InvariantCulture) m
         </dd>
-        <dt>Bewegung</dt>
+        <dt>Movement</dt>
         <dd>
             @if (Entity.Moving)
             {
-                <text>Kurs @Entity.HeadingDegrees.ToString("F0", CultureInfo.InvariantCulture)° · @Entity.SpeedMetresPerSecond.ToString("F1", CultureInfo.InvariantCulture) m/s, dazwischen per Dead Reckoning (FPW)</text>
+                <text>heading @Entity.HeadingDegrees.ToString("F0", CultureInfo.InvariantCulture)° · @Entity.SpeedMetresPerSecond.ToString("F1", CultureInfo.InvariantCulture) m/s, dead reckoned (FPW) between updates</text>
             }
             else
             {
-                <text>steht</text>
+                <text>standing</text>
             }
         </dd>
-        <dt>Zuletzt gehört</dt><dd>@Entity.LastHeardAt.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)</dd>
+        <dt>Last heard</dt><dd>@Entity.LastHeardAt.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)</dd>
     </dl>
 
-    <h4>Key-Value-Paare</h4>
+    <h4>Key-value pairs</h4>
     @if (Entity.Pairs.Count == 0)
     {
-        <p class="hint">Keine.</p>
+        <p class="hint">None.</p>
     }
     else
     {
@@ -51,9 +51,9 @@
 
     private static string ForceLabel(Force force) => force switch
     {
-        Force.Friendly => "Eigene",
-        Force.Opposing => "Gegnerische",
-        Force.Neutral => "Neutrale",
-        _ => "Andere",
+        Force.Friendly => "Friendly",
+        Force.Opposing => "Opposing",
+        Force.Neutral => "Neutral",
+        _ => "Other",
     };
 }

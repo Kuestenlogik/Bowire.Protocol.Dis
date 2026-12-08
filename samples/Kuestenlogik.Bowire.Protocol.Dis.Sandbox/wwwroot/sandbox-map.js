@@ -4,11 +4,14 @@
 // Thin MapLibre layer. It knows markers, not entities: it reports clicks
 // and moves to Blazor and draws what Blazor tells it to.
 
-const forceColours = { 1: '#3b82f6', 2: '#ef4444', 3: '#22c55e' };
+// Force colours come from app.css, so they follow the light and dark theme.
+const forceColour = force => `var(--force-${[1, 2, 3].includes(force) ? force : 0})`;
 
 let map = null;
 let dotnet = null;
 let basemaps = [];
+let initialBasemap = {};
+let currentBasemap = null;
 let followIntervalMs = 100;
 let following = null;
 let lastFollowSend = 0;
@@ -68,9 +71,13 @@ export function init(element, dotnetRef, options) {
   dotnet = dotnetRef;
   basemaps = options.basemaps;
   followIntervalMs = 1000 / options.followMaxUpdatesPerSecond;
+  // The basemap to start with follows the page's theme (theme.js).
+  initialBasemap = options.initialBasemap ?? {};
+  const initial = basemaps.find(b => b.id === initialBasemap[theme()]) ?? basemaps[0];
+  currentBasemap = initial.id;
   map = new maplibregl.Map({
     container: element,
-    style: styleFor(basemaps[0]),
+    style: styleFor(initial),
     center: [options.longitude, options.latitude],
     zoom: options.zoom,
   });
@@ -97,12 +104,29 @@ export function init(element, dotnetRef, options) {
   });
 
   window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('sandbox-theme', onThemeChanged);
+  return initial.id;
+}
+
+function theme() {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+// A theme switch takes the basemap along, unless one was picked by hand.
+function onThemeChanged() {
+  const other = theme() === 'light' ? initialBasemap.dark : initialBasemap.light;
+  const next = initialBasemap[theme()];
+  if (!next || currentBasemap !== other) return;
+  setBasemap(next);
+  dotnet.invokeMethodAsync('OnBasemapChanged', next);
 }
 
 export function setBasemap(id) {
   const basemap = basemaps.find(b => b.id === id);
   // Markers are DOM elements on top of the map and survive a style change.
-  if (basemap) map.setStyle(styleFor(basemap));
+  if (!basemap) return;
+  currentBasemap = id;
+  map.setStyle(styleFor(basemap));
 }
 
 export function upsertMarker(m) {
@@ -125,7 +149,7 @@ export function upsertMarker(m) {
     markers.set(m.id, marker);
   }
   const el = marker.getElement();
-  el.querySelector('.dot').style.background = forceColours[m.force] ?? '#888';
+  el.querySelector('.dot').style.background = forceColour(m.force);
   el.querySelector('.label').textContent = m.name;
   el.classList.toggle('selected', m.selected);
   // While following, the mouse owns the position; Blazor's echo lags behind it.
@@ -152,7 +176,7 @@ export function upsertRemote(r) {
     remotes.set(r.id, remote);
   }
   const el = remote.marker.getElement();
-  el.querySelector('.dot').style.borderColor = forceColours[r.force] ?? '#888';
+  el.querySelector('.dot').style.borderColor = forceColour(r.force);
   el.querySelector('.label').textContent = r.name;
   el.classList.toggle('selected', r.selected);
   Object.assign(remote, { lat: r.latitude, lng: r.longitude, east: r.east, north: r.north, at: performance.now() });
@@ -205,6 +229,7 @@ export function stopFollow() {
 
 export function dispose() {
   window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('sandbox-theme', onThemeChanged);
   following = null;
   markers.clear();
   if (animation !== null) cancelAnimationFrame(animation);

@@ -5,24 +5,25 @@
 @inject IOptions<SandboxOptions> Options
 
 <header class="status-bar @(Status.Errors > 0 || Receiver.ConflictFrom is not null ? "has-errors" : "")">
-    <span>Ziel <code>udp://@Status.Target</code></span>
-    <span>gesendet @Status.Sent</span>
-    <span>empfangen @Receiver.Received</span>
-    <span>Fehler @Status.Errors</span>
+    <span>Target <code>udp://@Status.Target</code></span>
+    <span>sent @Status.Sent</span>
+    <span>received @Receiver.Received</span>
+    <span>errors @Status.Errors</span>
     @if (Receiver.ConflictFrom is { } from)
     {
-        <span class="last-error" title="zuletzt @Receiver.ConflictAt?.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)">
-            @from sendet auch als Site @Options.Value.SiteId / Application @Options.Value.ApplicationId: Bowire hält die Objekte beider für dieselben. Eine der beiden mit anderer ApplicationId starten.
+        <span class="last-error" title="last @Receiver.ConflictAt?.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)">
+            @from also sends as site @Options.Value.SiteId / application @Options.Value.ApplicationId, so Bowire takes both instances' objects for the same ones. Start one of them with another ApplicationId.
         </span>
     }
     @if (Receiver.ListenError is { } listen)
     {
-        <span class="last-error">kein Empfang: @listen</span>
+        <span class="last-error">not receiving: @listen</span>
     }
     @if (Status.LastError is { } error)
     {
-        <span class="last-error" title="@Status.LastErrorAt">zuletzt: @error</span>
+        <span class="last-error" title="@Status.LastErrorAt">last: @error</span>
     }
+    <ThemePicker />
 </header>
 
 @code {

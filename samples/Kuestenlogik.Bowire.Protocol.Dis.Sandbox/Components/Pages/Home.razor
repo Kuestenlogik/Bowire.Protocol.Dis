@@ -9,26 +9,27 @@
 <div class="workspace">
     <MapView @ref="_map" Ready="OnMapReady" MapClicked="OnMapClicked" MarkerMoved="OnMarkerMoved"
              MarkerSelected="(ushort n) => SelectAsync(n)" FollowEnded="OnFollowEnded"
-             RemoteSelected="(RemoteEntityId id) => SelectRemoteAsync(id)" />
+             RemoteSelected="(RemoteEntityId id) => SelectRemoteAsync(id)"
+             BasemapChanged="(string id) => _basemap = id" />
     <aside class="sidebar">
         <div class="toolbar">
-            <select @onchange="OnBasemapChanged" title="Grundkarte">
+            <select value="@_basemap" @onchange="OnBasemapChanged" title="Basemap">
                 @foreach (var basemap in Options.Value.Basemaps)
                 {
                     <option value="@basemap.Id">@basemap.Name</option>
                 }
             </select>
-            <select @bind="_presetForNew" title="Typ des neuen Objekts">
+            <select @bind="_presetForNew" title="Type of the new object">
                 @foreach (var preset in EntityPreset.All)
                 {
                     <option value="@preset.Id">@preset.Label</option>
                 }
             </select>
-            <button class="@(_placing ? "active" : "")" @onclick="() => _placing = !_placing">Neues Objekt</button>
+            <button class="@(_placing ? "active" : "")" @onclick="() => _placing = !_placing">New object</button>
         </div>
         @if (_placing)
         {
-            <p class="hint">Klick auf die Karte setzt das Objekt.</p>
+            <p class="hint">Click the map to place the object.</p>
         }
 
         <EntityList Entities="_entities" Selected="_selected" SelectedChanged="(ushort n) => SelectAsync(n)" />
@@ -49,6 +50,7 @@
 
 @code {
     private MapView? _map;
+    private string? _basemap;
     private IReadOnlyList<SandboxEntity> _entities = [];
     private IReadOnlyList<RemoteEntity> _remotes = [];
     private RemoteEntityId? _selectedRemote;
@@ -67,6 +69,8 @@
 
     private async Task OnMapReady()
     {
+        _basemap = _map!.Basemap;
+        StateHasChanged();
         foreach (var entity in Store.Snapshot())
             await _map!.UpsertAsync(entity, entity.Number == _selected);
         var now = Time.GetUtcNow();
@@ -173,7 +177,10 @@
     private async Task OnBasemapChanged(ChangeEventArgs e)
     {
         if (_map is not null && e.Value is string id)
+        {
+            _basemap = id;
             await _map.SetBasemapAsync(id);
+        }
     }
 
     public void Dispose()

@@ -19,8 +19,12 @@
     [Parameter] public EventCallback<ushort> MarkerSelected { get; set; }
     [Parameter] public EventCallback<MarkerMove> FollowEnded { get; set; }
     [Parameter] public EventCallback<RemoteEntityId> RemoteSelected { get; set; }
+    [Parameter] public EventCallback<string> BasemapChanged { get; set; }
 
     public bool IsReady => _module is not null;
+
+    /// <summary>The basemap the map shows; it starts with the one for the page's theme.</summary>
+    public string? Basemap { get; private set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -29,7 +33,7 @@
         var options = Options.Value;
         _module = await JS.InvokeAsync<IJSObjectReference>("import", "./sandbox-map.js");
         _self = DotNetObjectReference.Create(this);
-        await _module.InvokeVoidAsync("init", _element, _self, new
+        Basemap = await _module.InvokeAsync<string>("init", _element, _self, new
         {
             basemaps = options.Basemaps.Select(b => new
             {
@@ -40,6 +44,7 @@
             longitude = options.InitialView.Longitude,
             zoom = options.InitialView.Zoom,
             followMaxUpdatesPerSecond = options.FollowMaxUpdatesPerSecond,
+            initialBasemap = new { dark = options.InitialBasemap.Dark, light = options.InitialBasemap.Light },
         });
         await Ready.InvokeAsync();
     }
@@ -122,6 +127,14 @@
 
     [JSInvokable]
     public Task OnMarkerSelected(ushort number) => MarkerSelected.InvokeAsync(number);
+
+    /// <summary>The theme changed and took the basemap along.</summary>
+    [JSInvokable]
+    public Task OnBasemapChanged(string id)
+    {
+        Basemap = id;
+        return BasemapChanged.InvokeAsync(id);
+    }
 
     [JSInvokable]
     public Task OnRemoteSelected(string id) =>

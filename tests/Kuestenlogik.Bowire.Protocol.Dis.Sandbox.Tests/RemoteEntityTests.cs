@@ -68,7 +68,7 @@ public sealed class RemoteEntityTests : IDisposable
         var remote = Assert.Single(_remotes.Snapshot());
         Assert.Equal(IdOf(tank), remote.Id);
         Assert.Equal("Leo", remote.Name);
-        Assert.Equal("Kampfpanzer", remote.TypeLabel);
+        Assert.Equal("Main battle tank", remote.TypeLabel);
         Assert.Equal(Force.Opposing, remote.Force);
         Assert.Equal(53.5, remote.Position.Latitude, 6);
         Assert.Equal(10.0, remote.Position.Longitude, 6);
@@ -252,7 +252,7 @@ public sealed class RemoteEntityTests : IDisposable
         var change = await added.Task.WaitAsync(ct);
         await receiver.StopAsync(ct);
 
-        Assert.Equal("Schiff", change.Entity.TypeLabel);
+        Assert.Equal("Ship", change.Entity.TypeLabel);
     }
 
     [Theory]

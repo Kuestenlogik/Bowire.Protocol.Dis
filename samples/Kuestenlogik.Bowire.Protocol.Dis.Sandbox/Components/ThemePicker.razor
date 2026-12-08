@@ -1,0 +1,26 @@
+@* System (default), light or dark, as in Bowire; the browser keeps the choice. *@
+@inject IJSRuntime JS
+
+<select class="theme-picker" value="@_mode" @onchange="OnChanged" title="Theme">
+    <option value="system">System theme</option>
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+</select>
+
+@code {
+    private string _mode = "system";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+        _mode = await JS.InvokeAsync<string>("sandboxTheme.mode");
+        StateHasChanged();
+    }
+
+    private async Task OnChanged(ChangeEventArgs e)
+    {
+        _mode = e.Value as string ?? "system";
+        await JS.InvokeVoidAsync("sandboxTheme.set", _mode);
+    }
+}

@@ -1,14 +1,14 @@
 @inject EntityStore Store
 
 <section class="editor">
-    <h3>Objekt @Entity.Number</h3>
+    <h3>Object @Entity.Number</h3>
 
     <label>Name
         <input value="@_name" @onchange="OnNameChanged" maxlength="64" />
     </label>
-    <p class="hint">Gesendet als Marking: <code>@PduFactory.MarkingText(_name)</code></p>
+    <p class="hint">Sent as marking: <code>@PduFactory.MarkingText(_name)</code></p>
 
-    <label>Typ
+    <label>Type
         <select value="@Entity.PresetId" @onchange="OnPresetChanged">
             @foreach (var preset in EntityPreset.All)
             {
@@ -17,54 +17,54 @@
         </select>
     </label>
 
-    <label>Kräfte
+    <label>Force
         <select value="@Entity.Force" @onchange="OnForceChanged">
-            <option value="@Force.Friendly">Eigene</option>
-            <option value="@Force.Opposing">Gegnerische</option>
-            <option value="@Force.Neutral">Neutrale</option>
+            <option value="@Force.Friendly">Friendly</option>
+            <option value="@Force.Opposing">Opposing</option>
+            <option value="@Force.Neutral">Neutral</option>
         </select>
     </label>
 
-    <label>Höhe über Ellipsoid (m)
+    <label>Height above ellipsoid (m)
         <input type="number" step="any" value="@Entity.Position.Altitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" @onchange="OnAltitudeChanged" />
     </label>
 
     <p class="hint">
         @Entity.Position.Latitude.ToString("F5", System.Globalization.CultureInfo.InvariantCulture),
         @Entity.Position.Longitude.ToString("F5", System.Globalization.CultureInfo.InvariantCulture)
-        · Kurs @Entity.HeadingDegrees.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)°
+        · heading @Entity.HeadingDegrees.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)°
         · @Entity.SpeedMetresPerSecond.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) m/s
     </p>
 
     <div class="toolbar">
         <button class="@(Following ? "active" : "")" @onclick="() => FollowRequested.InvokeAsync()" disabled="@Following">
-            Maus folgen
+            Follow mouse
         </button>
-        <button class="danger" @onclick="() => Store.Remove(Entity.Number)">Löschen</button>
+        <button class="danger" @onclick="() => Store.Remove(Entity.Number)">Delete</button>
     </div>
     @if (Following)
     {
-        <p class="hint">Klick setzt das Objekt ab, Esc bricht ab.</p>
+        <p class="hint">Click to drop the object, Esc to cancel.</p>
     }
 
-    <h4>Key-Value-Paare</h4>
+    <h4>Key-value pairs</h4>
     <table class="pairs">
         <tbody>
             @foreach (var row in _rows)
             {
                 <tr>
-                    <td><input placeholder="Schlüssel" @bind="row.Key" @bind:event="oninput" /></td>
-                    <td><input placeholder="Wert" @bind="row.Value" @bind:event="oninput" /></td>
-                    <td><button @onclick="() => _rows.Remove(row)" title="Entfernen">✕</button></td>
+                    <td><input placeholder="Key" @bind="row.Key" @bind:event="oninput" /></td>
+                    <td><input placeholder="Value" @bind="row.Value" @bind:event="oninput" /></td>
+                    <td><button @onclick="() => _rows.Remove(row)" title="Remove">✕</button></td>
                 </tr>
             }
         </tbody>
     </table>
     <div class="toolbar">
-        <button @onclick="() => _rows.Add(new PairRow())">Paar hinzufügen</button>
-        <button @onclick="ApplyPairs">Übernehmen</button>
+        <button @onclick="() => _rows.Add(new PairRow())">Add pair</button>
+        <button @onclick="ApplyPairs">Apply</button>
     </div>
-    <p class="hint">Comment-PDU: @PairRules.CommentPduLength(Current()) / @PairRules.MaxCommentPduBytes Byte</p>
+    <p class="hint">Comment-PDU: @PairRules.CommentPduLength(Current()) / @PairRules.MaxCommentPduBytes bytes</p>
     @if (_error is not null)
     {
         <p class="error">@_error</p>
@@ -102,7 +102,7 @@
         var name = (e.Value as string ?? "").Trim();
         if (name.Length == 0)
         {
-            _error = "Der Name darf nicht leer sein.";
+            _error = "The name must not be empty.";
             return;
         }
         _name = name;

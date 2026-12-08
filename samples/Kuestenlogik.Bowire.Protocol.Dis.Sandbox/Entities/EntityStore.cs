@@ -44,10 +44,10 @@ internal sealed class EntityStore(TimeProvider time)
         lock (_gate)
         {
             if (_nextNumber > ushort.MaxValue)
-                throw new InvalidOperationException("Alle 65535 Entity-Nummern dieser Sitzung sind vergeben.");
+                throw new InvalidOperationException("All 65535 entity numbers of this session are taken.");
             var number = (ushort)_nextNumber++;
             entity = new SandboxEntity(
-                number, $"Objekt {number}", preset.Id, force,
+                number, $"Object {number}", preset.Id, force,
                 new GeoPosition(latitude, longitude, preset.DefaultAltitude),
                 HeadingDegrees: 0, SpeedMetresPerSecond: 0, Following: false, Pairs: []);
             _entities[number] = entity;
@@ -147,7 +147,7 @@ internal sealed class EntityStore(TimeProvider time)
         var updated = Mutate(number, e => e with { Pairs = copy });
         if (updated is null)
         {
-            error = $"Objekt {number} gibt es nicht.";
+            error = $"There is no object {number}.";
             return false;
         }
         return Raise(EntityChangeKind.PairsChanged, updated);

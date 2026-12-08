@@ -51,6 +51,12 @@ internal sealed class SandboxOptionsValidator : IValidateOptions<SandboxOptions>
                 errors.Add($"Sandbox:Basemaps '{basemap.Id}' is a raster layer without Tiles.");
         }
 
+        foreach (var (scheme, id) in new[] { ("Dark", options.InitialBasemap.Dark), ("Light", options.InitialBasemap.Light) })
+        {
+            if (id is not null && !seen.Contains(id))
+                errors.Add($"Sandbox:InitialBasemap:{scheme} '{id}' is not one of Sandbox:Basemaps.");
+        }
+
         return errors.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(errors);
     }
 }

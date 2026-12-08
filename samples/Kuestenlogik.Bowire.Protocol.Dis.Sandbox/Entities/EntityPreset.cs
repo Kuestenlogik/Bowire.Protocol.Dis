@@ -13,11 +13,11 @@ internal sealed record EntityPreset(
 {
     public static IReadOnlyList<EntityPreset> All { get; } =
     [
-        new("tank", "Kampfpanzer", 1, 1, 78, 1, 0, 0),          // Platform, Land, Tank
-        new("truck", "LKW", 1, 1, 78, 7, 0, 0),                 // Platform, Land, Large Wheeled Utility Vehicle
-        new("helicopter", "Hubschrauber", 1, 2, 78, 21, 0, 500), // Platform, Air, Utility Helicopter
-        new("aircraft", "Flugzeug", 1, 2, 78, 4, 0, 500),        // Platform, Air, Cargo/Tanker
-        new("ship", "Schiff", 1, 3, 78, 50, 0, 0),               // Platform, Surface, Frigate (including Corvette)
+        new("tank", "Main battle tank", 1, 1, 78, 1, 0, 0),          // Platform, Land, Tank
+        new("truck", "Truck", 1, 1, 78, 7, 0, 0),                 // Platform, Land, Large Wheeled Utility Vehicle
+        new("helicopter", "Helicopter", 1, 2, 78, 21, 0, 500), // Platform, Air, Utility Helicopter
+        new("aircraft", "Aircraft", 1, 2, 78, 4, 0, 500),        // Platform, Air, Cargo/Tanker
+        new("ship", "Ship", 1, 3, 78, 50, 0, 0),               // Platform, Surface, Frigate (including Corvette)
         new("person", "Person", 3, 1, 78, 11, 0, 0),             // Life form, Land, Army
     ];
 
