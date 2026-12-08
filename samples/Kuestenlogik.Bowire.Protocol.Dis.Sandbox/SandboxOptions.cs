@@ -37,6 +37,14 @@ internal sealed class SandboxOptions
     /// </summary>
     public uint CommentDatumId { get; set; } = 900000;
 
+    /// <summary>
+    /// Seconds after which an object another simulation sends is dropped when
+    /// nothing more is heard of it (#69). Unset: three heartbeat intervals.
+    /// </summary>
+    public double? RemoteTimeoutSeconds { get; set; }
+
+    public TimeSpan RemoteTimeout => TimeSpan.FromSeconds(RemoteTimeoutSeconds ?? 3 * HeartbeatSeconds);
+
     public MapViewOptions InitialView { get; set; } = new();
 
     /// <summary>Filled from configuration only; the binder appends to this list.</summary>

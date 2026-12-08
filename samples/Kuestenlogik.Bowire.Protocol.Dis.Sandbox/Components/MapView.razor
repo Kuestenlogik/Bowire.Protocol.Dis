@@ -18,6 +18,7 @@
     [Parameter] public EventCallback<MarkerMove> MarkerMoved { get; set; }
     [Parameter] public EventCallback<ushort> MarkerSelected { get; set; }
     [Parameter] public EventCallback<MarkerMove> FollowEnded { get; set; }
+    [Parameter] public EventCallback<RemoteEntityId> RemoteSelected { get; set; }
 
     public bool IsReady => _module is not null;
 
@@ -58,6 +59,35 @@
         });
     }
 
+    /// <summary>
+    /// An object of another simulation: drawn in outline, never draggable.
+    /// The browser moves it on by its east and north velocity until the next
+    /// update, from where it is at <paramref name="now"/>.
+    /// </summary>
+    public async ValueTask UpsertRemoteAsync(RemoteEntity entity, bool selected, DateTimeOffset now)
+    {
+        if (_module is null)
+            return;
+        var position = entity.PositionAt(now);
+        await _module.InvokeVoidAsync("upsertRemote", new
+        {
+            id = entity.Id.ToString(),
+            name = entity.Name,
+            force = (int)entity.Force,
+            latitude = position.Latitude,
+            longitude = position.Longitude,
+            east = entity.Moving ? entity.East : 0,
+            north = entity.Moving ? entity.North : 0,
+            selected,
+        });
+    }
+
+    public async ValueTask RemoveRemoteAsync(RemoteEntityId id)
+    {
+        if (_module is not null)
+            await _module.InvokeVoidAsync("removeRemote", id.ToString());
+    }
+
     public async ValueTask RemoveAsync(ushort number)
     {
         if (_module is not null)
@@ -92,6 +122,10 @@
 
     [JSInvokable]
     public Task OnMarkerSelected(ushort number) => MarkerSelected.InvokeAsync(number);
+
+    [JSInvokable]
+    public Task OnRemoteSelected(string id) =>
+        RemoteEntityId.TryParse(id, out var parsed) ? RemoteSelected.InvokeAsync(parsed) : Task.CompletedTask;
 
     [JSInvokable]
     public Task OnFollowEnded(ushort number, double latitude, double longitude) =>

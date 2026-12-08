@@ -28,6 +28,8 @@ internal sealed class SandboxOptionsValidator : IValidateOptions<SandboxOptions>
             errors.Add($"Sandbox:Ttl {options.Ttl} is outside 1–255.");
         if (!(options.HeartbeatSeconds > 0))
             errors.Add($"Sandbox:HeartbeatSeconds {options.HeartbeatSeconds} must be greater than 0.");
+        if (options.RemoteTimeoutSeconds is { } timeout && !(timeout > 0))
+            errors.Add($"Sandbox:RemoteTimeoutSeconds {timeout} must be greater than 0.");
         if (options.FollowMaxUpdatesPerSecond is < 1 or > 60)
             errors.Add($"Sandbox:FollowMaxUpdatesPerSecond {options.FollowMaxUpdatesPerSecond} is outside 1–60.");
         if (options.InitialView.Latitude is < -90 or > 90 || options.InitialView.Longitude is < -180 or > 180)

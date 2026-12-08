@@ -1,6 +1,7 @@
 // Copyright 2026 Küstenlogik
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Net;
 using Kuestenlogik.Bowire.Protocol.Dis.Sandbox.Publishing;
 
 namespace Kuestenlogik.Bowire.Protocol.Dis.Sandbox.Tests;
@@ -11,6 +12,11 @@ internal sealed class RecordingSink : IDatagramSink
     public List<byte[]> Datagrams { get; } = [];
 
     public bool Fail { get; set; }
+
+    /// <summary>Where the sandbox's own datagrams come back from.</summary>
+    public IPEndPoint Own { get; } = new(IPAddress.Parse("192.168.10.20"), 50123);
+
+    public bool SentFrom(IPEndPoint source) => Own.Equals(source);
 
     public void Send(byte[] datagram)
     {

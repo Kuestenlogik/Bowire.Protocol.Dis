@@ -3,9 +3,12 @@
 A map on which you place and move objects yourself. Every change goes out
 as DIS v7 on UDP, so Bowire's **DIS** tab shows traffic you control — not
 a fixed recording like the [replay sample](../Kuestenlogik.Bowire.Protocol.Dis.Sample/README.md).
+What other sandboxes send shows on the same map, read-only.
 
 ```
 map (MapLibre) ──► EntityStore ──► DisPublisher ──UDP/multicast──► Bowire DIS tab
+      ▲                                                  │
+      └── RemoteEntityStore ◄── DisReceiver ◄────────────┘ (other sandboxes)
 ```
 
 The PDUs are encoded with [OpenDisNet](https://github.com/RejectKid/OpenDisNet),
@@ -31,11 +34,38 @@ against an independent encoder.
    sandbox's entities have application id 3001; the replay sample's
    convoy is `1:1:1000`.
 
-To run two sandboxes side by side, give the second one its own application
-id and port, e.g. `--Sandbox:ApplicationId=3002 --urls http://localhost:5186`.
-Otherwise both number their objects from `1:3001:1` and Bowire takes them
-for the same objects. The sandboxes do not receive DIS, so neither shows
-the other's objects on its map.
+## Two sandboxes side by side
+
+Two people moving their own forces against each other, each in their own
+sandbox, see one shared picture: each sandbox shows the other's objects.
+
+```sh
+dotnet run --project samples/Kuestenlogik.Bowire.Protocol.Dis.Sandbox -- --urls http://localhost:5185
+dotnet run --project samples/Kuestenlogik.Bowire.Protocol.Dis.Sandbox -- --urls http://localhost:5186 --Sandbox:ApplicationId=3002
+```
+
+- **Own application id each.** It is what tells the objects apart: both
+  number theirs from 1, so with the same id Bowire takes `1:3001:1` of one
+  for `1:3001:1` of the other. A sandbox that hears its own site and
+  application from another sender says so in the status bar and ignores
+  those PDUs.
+- **Same target, same exercise.** Each sandbox listens where it sends (the
+  target's port, joined to the multicast group) and drops other exercise
+  ids. The port is shared, so both sandboxes and Bowire on one machine all
+  receive. A unicast target reaches only one socket per machine; use the
+  multicast default or a broadcast address there.
+- **Read-only.** The other's objects are drawn in outline, listed under
+  *Andere Simulationen*, and show type, force, position, movement and their
+  key-value pairs. They cannot be dragged, followed or edited.
+- **Movement.** An object with a velocity moves on between two Entity
+  States by dead reckoning FPW: position plus velocity times the time since.
+- **Disappearing.** An object goes when it is deleted over there (an Entity
+  State with the deactivated bit) or when nothing is heard of it for
+  `RemoteTimeoutSeconds`, three heartbeat intervals (15 s) by default.
+
+Received PDUs are decoded with OpenDisNet, like the sent ones are encoded:
+Bowire's own decoder runs in Bowire anyway, and the sandbox stays an
+independent implementation to check it against.
 
 ## What to try, and what Bowire should show
 
@@ -63,7 +93,8 @@ cannot do better.
 
 `appsettings.json`, section `Sandbox`: target (`239.1.2.3:3000`), TTL,
 exercise / site / application id, heartbeat, follow rate, the datum id
-above, the initial view and the basemaps. Every setting can be overridden
+above, `RemoteTimeoutSeconds` (unset: three heartbeats), the initial view
+and the basemaps. Every setting can be overridden
 on the command line, e.g. `--Sandbox:Target=192.168.1.255:3000`.
 
 ## Basemaps

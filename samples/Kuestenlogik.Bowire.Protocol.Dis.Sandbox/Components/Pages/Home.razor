@@ -1,12 +1,15 @@
 @page "/"
 @implements IDisposable
 @inject EntityStore Store
+@inject RemoteEntityStore Remotes
+@inject TimeProvider Time
 @inject IOptions<SandboxOptions> Options
 
 <StatusBar />
 <div class="workspace">
     <MapView @ref="_map" Ready="OnMapReady" MapClicked="OnMapClicked" MarkerMoved="OnMarkerMoved"
-             MarkerSelected="(ushort n) => SelectAsync(n)" FollowEnded="OnFollowEnded" />
+             MarkerSelected="(ushort n) => SelectAsync(n)" FollowEnded="OnFollowEnded"
+             RemoteSelected="(RemoteEntityId id) => SelectRemoteAsync(id)" />
     <aside class="sidebar">
         <div class="toolbar">
             <select @onchange="OnBasemapChanged" title="Grundkarte">
@@ -34,12 +37,21 @@
         {
             <EntityEditor @key="number" Entity="entity" Following="_following == number" FollowRequested="StartFollowAsync" />
         }
+
+        <RemoteEntityList Entities="_remotes" Selected="_selectedRemote" SelectedChanged="(RemoteEntityId id) => SelectRemoteAsync(id)" />
+
+        @if (_selectedRemote is { } remoteId && Remotes.Get(remoteId) is { } remote)
+        {
+            <RemoteEntityDetails Entity="remote" />
+        }
     </aside>
 </div>
 
 @code {
     private MapView? _map;
     private IReadOnlyList<SandboxEntity> _entities = [];
+    private IReadOnlyList<RemoteEntity> _remotes = [];
+    private RemoteEntityId? _selectedRemote;
     private ushort? _selected;
     private ushort? _following;
     private bool _placing;
@@ -48,13 +60,48 @@
     protected override void OnInitialized()
     {
         _entities = Store.Snapshot();
+        _remotes = Remotes.Snapshot();
         Store.Changed += OnStoreChanged;
+        Remotes.Changed += OnRemoteChanged;
     }
 
     private async Task OnMapReady()
     {
         foreach (var entity in Store.Snapshot())
             await _map!.UpsertAsync(entity, entity.Number == _selected);
+        var now = Time.GetUtcNow();
+        foreach (var remote in Remotes.Snapshot())
+            await _map!.UpsertRemoteAsync(remote, remote.Id == _selectedRemote, now);
+    }
+
+    private void OnRemoteChanged(RemoteChange change) => _ = InvokeAsync(async () =>
+    {
+        _remotes = Remotes.Snapshot();
+        var id = change.Entity.Id;
+        if (change.Gone)
+        {
+            if (_selectedRemote == id) _selectedRemote = null;
+            if (_map is not null) await _map.RemoveRemoteAsync(id);
+        }
+        else if (_map is not null)
+        {
+            await _map.UpsertRemoteAsync(change.Entity, id == _selectedRemote, Time.GetUtcNow());
+        }
+        StateHasChanged();
+    });
+
+    private async Task SelectRemoteAsync(RemoteEntityId? id)
+    {
+        if (id is not null)
+            await SelectAsync(null);
+        var previous = _selectedRemote;
+        _selectedRemote = id;
+        var now = Time.GetUtcNow();
+        foreach (var r in new[] { previous, id })
+        {
+            if (r is { } rid && Remotes.Get(rid) is { } remote && _map is not null)
+                await _map.UpsertRemoteAsync(remote, rid == _selectedRemote, now);
+        }
     }
 
     // Changes come from this page, other tabs and nobody else; all of them
@@ -86,6 +133,7 @@
             return;
         }
         await SelectAsync(null);
+        await SelectRemoteAsync(null);
     }
 
     private void OnMarkerMoved(MapView.MarkerMove move) =>
@@ -103,6 +151,8 @@
 
     private async Task SelectAsync(ushort? number)
     {
+        if (number is not null && _selectedRemote is not null)
+            await SelectRemoteAsync(null);
         var previous = _selected;
         _selected = number;
         foreach (var n in new[] { previous, number })
@@ -129,6 +179,7 @@
     public void Dispose()
     {
         Store.Changed -= OnStoreChanged;
+        Remotes.Changed -= OnRemoteChanged;
         // A dropped circuit must not leave an object "moving" forever.
         if (_following is { } number)
             Store.StopFollowing(number);

@@ -84,6 +84,16 @@ internal static class GeoConversion
             (ned[2][0] * north) + (ned[2][1] * east));
     }
 
+    /// <summary>A world-coordinate velocity as east and north components at <paramref name="at"/>, in m/s.</summary>
+    public static (double East, double North) EastNorth(GeoPosition at, Ecef velocity)
+    {
+        var ned = NedToWorld(at);
+        // The columns are unit vectors north and east: project onto them.
+        var north = (ned[0][0] * velocity.X) + (ned[1][0] * velocity.Y) + (ned[2][0] * velocity.Z);
+        var east = (ned[0][1] * velocity.X) + (ned[1][1] * velocity.Y) + (ned[2][1] * velocity.Z);
+        return (east, north);
+    }
+
     public static double NormalizeDegrees(double degrees)
     {
         var d = degrees % 360.0;

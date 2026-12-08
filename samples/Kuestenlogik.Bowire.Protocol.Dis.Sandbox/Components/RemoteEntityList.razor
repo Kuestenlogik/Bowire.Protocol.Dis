@@ -1,0 +1,26 @@
+@* What other simulations send (#69): listed, selectable, never editable. *@
+
+@if (Entities.Count > 0)
+{
+    <h4>Andere Simulationen</h4>
+    <table class="remote">
+        <thead><tr><th></th><th>Id</th><th>Name</th><th>Typ</th></tr></thead>
+        <tbody>
+            @foreach (var entity in Entities)
+            {
+                <tr class="@(entity.Id == Selected ? "selected" : "")" @onclick="() => SelectedChanged.InvokeAsync(entity.Id)">
+                    <td><span class="dot remote force-@((int)entity.Force)"></span></td>
+                    <td>@entity.Id</td>
+                    <td>@entity.Name</td>
+                    <td>@entity.TypeLabel</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<RemoteEntity> Entities { get; set; } = [];
+    [Parameter] public RemoteEntityId? Selected { get; set; }
+    [Parameter] public EventCallback<RemoteEntityId> SelectedChanged { get; set; }
+}

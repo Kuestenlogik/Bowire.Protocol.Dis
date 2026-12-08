@@ -16,6 +16,12 @@ let followPending = null;
 let followTimer = null;
 const markers = new Map();
 
+// Objects of other simulations, by "site:application:number": where the last
+// update put them, their velocity east and north in m/s, and when it came.
+const remotes = new Map();
+let animation = null;
+const metresPerDegree = 6371008.8 * Math.PI / 180;
+
 function styleFor(basemap) {
   if (basemap.kind === 'style') return basemap.url;
   if (basemap.kind === 'raster') {
@@ -126,6 +132,55 @@ export function upsertMarker(m) {
   if (following !== m.id) marker.setLngLat([m.longitude, m.latitude]);
 }
 
+export function upsertRemote(r) {
+  let remote = remotes.get(r.id);
+  if (!remote) {
+    const el = document.createElement('div');
+    el.className = 'entity-marker remote';
+    el.innerHTML = '<span class="dot"></span><span class="label"></span>';
+    el.addEventListener('click', ev => {
+      ev.stopPropagation();
+      dotnet.invokeMethodAsync('OnRemoteSelected', r.id);
+    });
+    // Read-only: not draggable, and no follow.
+    // A marker needs its position before it goes on the map.
+    remote = {
+      marker: new maplibregl.Marker({ element: el, draggable: false, anchor: 'left' })
+        .setLngLat([r.longitude, r.latitude])
+        .addTo(map),
+    };
+    remotes.set(r.id, remote);
+  }
+  const el = remote.marker.getElement();
+  el.querySelector('.dot').style.borderColor = forceColours[r.force] ?? '#888';
+  el.querySelector('.label').textContent = r.name;
+  el.classList.toggle('selected', r.selected);
+  Object.assign(remote, { lat: r.latitude, lng: r.longitude, east: r.east, north: r.north, at: performance.now() });
+  remote.marker.setLngLat([r.longitude, r.latitude]);
+  if ((r.east || r.north) && animation === null) animation = requestAnimationFrame(extrapolate);
+}
+
+// Dead reckoning FPW between two updates: position plus velocity times the
+// time since. On the scale of a few seconds the tangent plane is enough.
+function extrapolate(now) {
+  animation = null;
+  let moving = false;
+  for (const remote of remotes.values()) {
+    if (!remote.east && !remote.north) continue;
+    moving = true;
+    const seconds = (now - remote.at) / 1000;
+    const lat = remote.lat + (remote.north * seconds) / metresPerDegree;
+    const lng = remote.lng + (remote.east * seconds) / (metresPerDegree * Math.cos(remote.lat * Math.PI / 180));
+    remote.marker.setLngLat([lng, lat]);
+  }
+  if (moving) animation = requestAnimationFrame(extrapolate);
+}
+
+export function removeRemote(id) {
+  remotes.get(id)?.marker.remove();
+  remotes.delete(id);
+}
+
 export function removeMarker(id) {
   if (following === id) endFollow(false);
   markers.get(id)?.remove();
@@ -152,6 +207,9 @@ export function dispose() {
   window.removeEventListener('keydown', onKeyDown);
   following = null;
   markers.clear();
+  if (animation !== null) cancelAnimationFrame(animation);
+  animation = null;
+  remotes.clear();
   map?.remove();
   map = null;
 }
