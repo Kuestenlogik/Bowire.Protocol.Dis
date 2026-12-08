@@ -27,6 +27,9 @@ siso-gen --xml path/to/SISO-REF-010.xml --out ./src/MyProject/Enums/Generated
 
 # Local tool:
 dotnet siso-gen --xml ... --out ...
+
+# Only some enums (comma-separated), the others left as they are:
+siso-gen --xml path/to/SISO-REF-010.xml --only VariableRecordType
 ```
 
 Running the tool from inside a Bowire.Protocol.Dis checkout (i.e. when the working directory is anywhere under a folder containing `Bowire.Protocol.Dis.slnx`) auto-selects `src/Kuestenlogik.Bowire.Protocol.Dis/Enumerations/Generated` as the output. Pass `--out` explicitly to override.
@@ -56,6 +59,7 @@ Current targets (SISO uids in parentheses):
 | `EmitterName` | 75 | ~2800 | `ElectromagneticEmissionSystem.EmitterName` |
 | `EmitterSystemFunction` | 76 | ~80 | emission system function |
 | `BeamFunction` | 78 | ~10 | EE beam function |
+| `VariableRecordType` | 66 | ~1270 | `FixedDatum` / `VariableDatum` datum id; also `VariableRecordTypeNames.Of(id)`, the SISO description for display |
 
 Enums that are already hand-typed under `src/Kuestenlogik.Bowire.Protocol.Dis/Enumerations/` (e.g. `DisPduType`, `ForceId`, `DetonationResult`, `DeadReckoningAlgorithm`, `StopFreezeReason`, `AcknowledgeFlag`, `ResponseFlag`, `ServiceTypeRequested`, `RequiredReliabilityService`) are deliberately *not* regenerated to avoid drift. Add new entries to SisoGen's `specs` array when SISO publishes an enum that's not yet covered.
 

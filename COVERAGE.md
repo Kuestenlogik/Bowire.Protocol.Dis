@@ -48,7 +48,7 @@ Rough total: ~16 focused days for the full spec. Each commit lands one phase, RO
 | `ClockTime` (hour, time past hour) | SimMan start/stop, DE Fire | ✅ |
 | `VariableParameter` base + 5 concrete types | Entity State, Entity State Update, Detonation | ✅ |
 | `MunitionDescriptor` (V7 renamed from Burst Descriptor) | Fire, Detonation | ✅ |
-| `FixedDatum` / `VariableDatum` | Data / Set Data / Event Report / many SimMan + Reliability PDUs | ✅ |
+| `FixedDatum` / `VariableDatum` | Data / Set Data / Event Report / many SimMan + Reliability PDUs | ✅ datum id named after SISO-REF-010 enum 66 (`datumName`); the value stays raw, as SISO names no type for it (#68) |
 | `ModulationType` (8 bytes) | Transmitter | ✅ |
 | `PropulsionSystem` / `VectoringNozzleSystem` (8 bytes each) | SEES | ✅ |
 | `SupplyQuantity` (12 bytes) | Service Request, Resupply Offer / Received | ✅ |
@@ -233,7 +233,7 @@ Hand-written enums (kept in `Enumerations/*.cs`, not regenerated):
 | `RequiredReliabilityService` | 2 | 74 |
 | `AggregateState`, `TransferType`, `TransmitState`, `ReceiverState`, `AntennaPatternType`, `IntercomControlType`, `RepairCode`, `RepairResult` | (per-family) | — |
 
-Generated from SISO-REF-010 V35 (committed under `Enumerations/Generated/`):
+Generated from SISO-REF-010 V35, `VariableRecordType` from V37 (committed under `Enumerations/Generated/`):
 
 | Enumeration | Entries | SISO uid | Consumers |
 |-------------|---------|----------|-----------|
@@ -246,8 +246,9 @@ Generated from SISO-REF-010 V35 (committed under `Enumerations/Generated/`):
 | `EmitterName` | 2042 | 75 | `ElectromagneticEmissionSystem.EmitterName` |
 | `EmitterSystemFunction` | 82 | 76 | EE system function |
 | `BeamFunction` | 24 | 78 | EE beam function |
+| `VariableRecordType` + `VariableRecordTypeNames` | 1271 | 66 | `FixedDatum.DatumName` / `VariableDatum.DatumName`: the SISO description of the datum id, null where SISO assigns none (#68) |
 
-Add new `EnumSpec` entries to `tools/SisoGen/Program.cs` to generate more — there are ~430 enums in the full SISO-REF-010 XML, but most are rarely referenced in on-wire PDU fields.
+`siso-gen --only VariableRecordType` regenerates one enum without moving the others to a newer revision. Add new `EnumSpec` entries to `tools/SisoGen/Program.cs` to generate more — there are ~430 enums in the full SISO-REF-010 XML, but most are rarely referenced in on-wire PDU fields.
 
 ## Workbench integration
 

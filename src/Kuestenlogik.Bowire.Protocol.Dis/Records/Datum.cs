@@ -1,6 +1,7 @@
 // Copyright 2026 Küstenlogik
 // SPDX-License-Identifier: Apache-2.0
 
+using Kuestenlogik.Bowire.Protocol.Dis.Enumerations.Generated;
 using Kuestenlogik.Bowire.Protocol.Dis.Wire;
 
 namespace Kuestenlogik.Bowire.Protocol.Dis.Records;
@@ -17,6 +18,13 @@ public readonly record struct FixedDatum(uint DatumId, uint DatumValue)
 {
     /// <summary>Serialised wire length, in bytes.</summary>
     public const int WireLength = 8;
+
+    /// <summary>
+    /// What SISO-REF-010 calls <see cref="DatumId"/> (#68), e.g. <c>Status</c>
+    /// for 30000; null for an id SISO does not assign. The value is not
+    /// interpreted: SISO names no data type for the ids.
+    /// </summary>
+    public string? DatumName => VariableRecordTypeNames.Of(DatumId);
 
     internal void Marshal(ref DisWireWriter w)
     {
@@ -38,6 +46,13 @@ public readonly record struct FixedDatum(uint DatumId, uint DatumValue)
 /// <param name="Value">Datum value bytes. Marshal pads out to the next 8-byte boundary automatically.</param>
 public sealed record VariableDatum(uint DatumId, uint DatumLengthBits, byte[] Value)
 {
+    /// <summary>
+    /// What SISO-REF-010 calls <see cref="DatumId"/> (#68), e.g. <c>Status</c>
+    /// for 30000; null for an id SISO does not assign. The value is not
+    /// interpreted: SISO names no data type for the ids.
+    /// </summary>
+    public string? DatumName => VariableRecordTypeNames.Of(DatumId);
+
     /// <summary>
     /// Wire length in bytes: 8-byte header plus the value bytes padded
     /// to the next 8-byte boundary.
